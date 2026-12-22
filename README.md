@@ -29,3 +29,4 @@ DRW	DRW	Sends the 108×108 screen to the PC
 IMG	IMG pic.png	Asks the PC to load an image onto the screen
 HLT	HLT	Stops the program
 
+run host.py to send the prog.txt file and recieve data back
