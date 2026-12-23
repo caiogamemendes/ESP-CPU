@@ -1,3 +1,4 @@
+![Uploading Captura de tela 2026-12-22 233111.png…]()
 <img width="325" height="348" alt="Captura de tela 2026-12-22 230512" src="https://github.com/user-attachments/assets/aeb0f8de-8e9c-4a56-97da-c74a5295407a" />
 <img width="325" height="348" alt="Captura de tela 2026-12-22 230423" src="https://github.com/user-attachments/assets/93ad4044-1f6d-4db3-ac0a-427c8652721b" />
 <img width="325" height="348" alt="Captura de tela 2026-12-22 225545" src="https://github.com/user-attachments/assets/96ed5ddb-65bb-4ba4-aec2-0bd121bdb720" />
