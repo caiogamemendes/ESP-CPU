@@ -1,12 +1,17 @@
 import serial
+import serial.tools.list_ports
 import struct
 import time
 
-PORT = "COM3"
+ports = [p.device for p in serial.tools.list_ports.comports()]
+if ports:
+    print("Available ports:", ", ".join(ports))
+PORT = input("Enter COM port [default: COM3]: ").strip() or "COM3"
+
 BAUD = 921600
 PROG_PATH = "prog.txt"
 W, H = 108, 108
-SCALE = 4  # 108 * 4 = 432x432 (exact fit, zero black borders)
+SCALE = 4
 
 pygame = None
 screen = None
@@ -28,6 +33,25 @@ def pump_events():
         if event.type == pygame.QUIT:
             return False
     return True
+
+def get_key_bitmask():
+    init_pygame()
+    pump_events()
+    keys = pygame.key.get_pressed()
+    mask = 0
+    if keys[pygame.K_UP] or keys[pygame.K_w]:
+        mask |= 1
+    if keys[pygame.K_DOWN] or keys[pygame.K_s]:
+        mask |= 2
+    if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+        mask |= 4
+    if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+        mask |= 8
+    if keys[pygame.K_SPACE]:
+        mask |= 16
+    if keys[pygame.K_RETURN]:
+        mask |= 32
+    return mask
 
 def render_rgb565(raw_bytes):
     init_pygame()
@@ -78,6 +102,8 @@ for line in clean_lines:
     parts = line.split()
     if parts[0] == "JMP" and len(parts) >= 2 and parts[1] in labels:
         parts[1] = str(labels[parts[1]])
+    elif parts[0] in ("JIZ", "JNZ") and len(parts) >= 3 and parts[2] in labels:
+        parts[2] = str(labels[parts[2]])
     compiled_lines.append(" ".join(parts))
 
 for line in compiled_lines:
@@ -101,6 +127,21 @@ while running:
     line = raw.decode(errors="ignore").strip()
     if line.startswith("OUT:"):
         print(line[5:])
+    elif line.startswith("CHR:"):
+        code = int(line[5:])
+        print(chr(code), end="", flush=True)
+    elif line == "REQ_INP":
+        val = input("> ")
+        try:
+            num = int(val)
+        except ValueError:
+            num = 0
+        ser.write(f"{num}\n".encode("utf-8"))
+        ser.flush()
+    elif line == "REQ_KEY":
+        mask = get_key_bitmask()
+        ser.write(f"{mask}\n".encode("utf-8"))
+        ser.flush()
     elif line == "FRAME":
         buf = bytearray()
         while len(buf) < W * H * 2:
