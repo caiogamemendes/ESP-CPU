@@ -1,6 +1,7 @@
-<img width="241" height="264" alt="Captura de tela 2026-12-22 201929" src="https://github.com/user-attachments/assets/7c902ad8-044a-4886-a530-68d37b9f8f6f" />
-<img width="241" height="264" alt="Captura de tela 2026-12-22 201808" src="https://github.com/user-attachments/assets/9f02d474-4246-4e7c-8d69-6fc0d000fc99" />
-<img width="241" height="264" alt="Captura de tela 2026-12-22 201505" src="https://github.com/user-attachments/assets/3e2e9960-c63b-44ef-9db8-2fa6ae0675af" />
+<img width="325" height="348" alt="Captura de tela 2026-12-22 230512" src="https://github.com/user-attachments/assets/aeb0f8de-8e9c-4a56-97da-c74a5295407a" />
+<img width="325" height="348" alt="Captura de tela 2026-12-22 230423" src="https://github.com/user-attachments/assets/93ad4044-1f6d-4db3-ac0a-427c8652721b" />
+<img width="325" height="348" alt="Captura de tela 2026-12-22 225545" src="https://github.com/user-attachments/assets/96ed5ddb-65bb-4ba4-aec2-0bd121bdb720" />
+
 
 # ESP-CPU
 A simulated CPU to be ran on an ESP32. tested only on the S3 N16R8 variant, but runs on all S3 chips. Has a 108 × 108 framebuffer that streams graphics to a PC over USB.
