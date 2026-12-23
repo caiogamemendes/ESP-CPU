@@ -6,21 +6,20 @@ PORT = "COM3"
 BAUD = 921600
 PROG_PATH = "prog.txt"
 W, H = 108, 108
+SCALE = 4  # 108 * 4 = 432x432 (exact fit, zero black borders)
 
 pygame = None
 screen = None
-scale = 1
 
 def init_pygame():
-    global pygame, screen, scale
+    global pygame, screen
     if pygame is not None:
         return
     import pygame as pg
     pygame = pg
     pygame.init()
-    screen = pygame.display.set_mode((320, 320))
+    screen = pygame.display.set_mode((W * SCALE, H * SCALE))
     pygame.display.set_caption("ESP32 CPU Video Out")
-    scale = min(screen.get_width() // W, screen.get_height() // H)
 
 def pump_events():
     if pygame is None:
@@ -47,9 +46,8 @@ def render_rgb565(raw_bytes):
         idx += 3
 
     surf = pygame.image.frombuffer(bytes(rgb_bytes), (W, H), "RGB")
-    big = pygame.transform.scale(surf, (W * scale, H * scale))
-    screen.fill((0, 0, 0))
-    screen.blit(big, ((screen.get_width() - W * scale) // 2, 0))
+    big = pygame.transform.scale(surf, (W * SCALE, H * SCALE))
+    screen.blit(big, (0, 0))
     pygame.display.flip()
 
 ser = serial.Serial(PORT, BAUD, timeout=0.1)
