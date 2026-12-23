@@ -3,6 +3,9 @@
 <img width="325" height="348" alt="Captura de tela 2026-12-22 225545" src="https://github.com/user-attachments/assets/96ed5ddb-65bb-4ba4-aec2-0bd121bdb720" />
 
 
+
+
+
 # ESP-CPU
 A simulated CPU to be ran on an ESP32. tested only on the S3 N16R8 variant, but runs on all S3 chips. Has a 108 × 108 framebuffer that streams graphics to a PC over USB.
 
