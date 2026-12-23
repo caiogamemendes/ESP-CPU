@@ -46,12 +46,13 @@ void uart_send_str(const char *msg) {
 }
 
 int parse_reg(const char *tok) {
-    if (tok == NULL) return -1;
-    if (strcmp(tok, "R1") == 0) return 0;
-    if (strcmp(tok, "R2") == 0) return 1;
-    if (strcmp(tok, "R3") == 0) return 2;
-    return -1;
+    if (tok == NULL || tok[0] != 'R' || tok[1] == '\0') return -1;
+    char *endptr;
+    long idx = strtol(tok + 1, &endptr, 10);
+    if (*endptr != '\0' || idx < 1 || idx > 8) return -1;
+    return (int)(idx - 1);
 }
+
 
 void send_video_frame(void) {
     uart_send_str("FRAME\n");
@@ -107,7 +108,7 @@ void receive_instructions_over_uart(void) {
 
 void run_cpu(void) {
     memset(RAM, 0, RAM_SIZE * sizeof(uint16_t));
-    uint16_t registers[4];
+    uint16_t registers[9];
     memset(registers, 0, sizeof(registers));
     int jumpcounter = 0;
     int jumpnumber = 0;
@@ -231,6 +232,109 @@ void run_cpu(void) {
             continue;
         }
 
+                if (strcmp(words[0], "JIZ") == 0) {
+            int r1 = parse_reg(words[1]);
+            if (word_count < 3 || r1 < 0) {
+                snprintf(msg_buf, sizeof(msg_buf), "OUT: Invalid reg at PC=%u\n", (unsigned int)PC);
+                uart_send_str(msg_buf);
+                PC++;
+                continue;
+            }
+            if (registers[r1] == 0) {
+                PC = (size_t)atoi(words[2]);
+            } else {
+                PC++;
+            }
+            continue;
+        }
+
+        if (strcmp(words[0], "JNZ") == 0) {
+            int r1 = parse_reg(words[1]);
+            if (word_count < 3 || r1 < 0) {
+                snprintf(msg_buf, sizeof(msg_buf), "OUT: Invalid reg at PC=%u\n", (unsigned int)PC);
+                uart_send_str(msg_buf);
+                PC++;
+                continue;
+            }
+            if (registers[r1] != 0) {
+                PC = (size_t)atoi(words[2]);
+            } else {
+                PC++;
+            }
+            continue;
+        }
+
+        if (strcmp(words[0], "INP") == 0) {
+            int r1 = parse_reg(words[1]);
+            if (word_count < 2 || r1 < 0) {
+                snprintf(msg_buf, sizeof(msg_buf), "OUT: Invalid reg at PC=%u\n", (unsigned int)PC);
+                uart_send_str(msg_buf);
+                PC++;
+                continue;
+            }
+            uart_send_str("REQ_INP\n");
+            char in_buf[16];
+            memset(in_buf, 0, sizeof(in_buf));
+            size_t in_idx = 0;
+            uint8_t b;
+            while (1) {
+                if (uart_read_bytes(UART_PORT, &b, 1, pdMS_TO_TICKS(100)) > 0) {
+                    if (b == '\n') {
+                        in_buf[in_idx] = '\0';
+                        registers[r1] = (uint16_t)atoi(in_buf);
+                        break;
+                    } else if (b != '\r' && in_idx < sizeof(in_buf) - 1) {
+                        in_buf[in_idx++] = (char)b;
+                    }
+                }
+            }
+            PC++;
+            continue;
+        }
+
+        if (strcmp(words[0], "CHR") == 0) {
+            int r1 = parse_reg(words[1]);
+            if (word_count < 2 || r1 < 0) {
+                snprintf(msg_buf, sizeof(msg_buf), "OUT: Invalid reg at PC=%u\n", (unsigned int)PC);
+                uart_send_str(msg_buf);
+                PC++;
+                continue;
+            }
+            snprintf(msg_buf, sizeof(msg_buf), "CHR: %u\n", (unsigned int)(registers[r1] & 0xFF));
+            uart_send_str(msg_buf);
+            PC++;
+            continue;
+        }
+
+        if (strcmp(words[0], "KEY") == 0) {
+            int r1 = parse_reg(words[1]);
+            if (word_count < 2 || r1 < 0) {
+                snprintf(msg_buf, sizeof(msg_buf), "OUT: Invalid reg at PC=%u\n", (unsigned int)PC);
+                uart_send_str(msg_buf);
+                PC++;
+                continue;
+            }
+            uart_send_str("REQ_KEY\n");
+            char k_buf[16];
+            memset(k_buf, 0, sizeof(k_buf));
+            size_t k_idx = 0;
+            uint8_t b;
+            while (1) {
+                if (uart_read_bytes(UART_PORT, &b, 1, pdMS_TO_TICKS(100)) > 0) {
+                    if (b == '\n') {
+                        k_buf[k_idx] = '\0';
+                        registers[r1] = (uint16_t)atoi(k_buf);
+                        break;
+                    } else if (b != '\r' && k_idx < sizeof(k_buf) - 1) {
+                        k_buf[k_idx++] = (char)b;
+                    }
+                }
+            }
+            PC++;
+            continue;
+        }
+
+
         if (strcmp(words[0], "JMP") == 0) {
             if (word_count == 2) {
                 PC = (size_t)atoi(words[1]);
@@ -263,8 +367,8 @@ void run_cpu(void) {
         }
 
         int reg1 = parse_reg(words[1]);
-        int reg2 = is_single ? 3 : parse_reg(words[2]);
-        int reg3 = is_single ? 3 : parse_reg(words[3]);
+        int reg2 = is_single ? 8 : parse_reg(words[2]);
+        int reg3 = is_single ? 8 : parse_reg(words[3]);
 
         if (reg1 < 0 || (is_single == false && (reg2 < 0 || reg3 < 0))) {
             snprintf(msg_buf, sizeof(msg_buf), "OUT: Invalid reg at PC=%u\n", (unsigned int)PC);
